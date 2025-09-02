@@ -1,0 +1,200 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}New Invoice - Invoice Management System{% endblock %}
+
+{% block body %}
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="mb-0">Create New Invoice</h2>
+                </div>
+                <div class="card-body">
+                    {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+                    
+                    <div class="row">
+                        <div class="col-md-4">
+                            {{ form_row(form.invoiceDate, {
+                                'attr': {'class': 'form-control'},
+                                'label_attr': {'class': 'form-label'}
+                            }) }}
+                            {% if form.invoiceDate.vars.errors|length > 0 %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.invoiceDate.vars.errors %}
+                                        {{ error.message }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            {{ form_row(form.invoiceNumber, {
+                                'attr': {'class': 'form-control'},
+                                'label_attr': {'class': 'form-label'}
+                            }) }}
+                            {% if form.invoiceNumber.vars.errors|length > 0 %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.invoiceNumber.vars.errors %}
+                                        {{ error.message }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            {{ form_row(form.customerId, {
+                                'attr': {'class': 'form-control'},
+                                'label_attr': {'class': 'form-label'}
+                            }) }}
+                            {% if form.customerId.vars.errors|length > 0 %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.customerId.vars.errors %}
+                                        {{ error.message }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <h4>Invoice Lines</h4>
+                    <div id="invoice-lines" data-prototype="{{ form_widget(form.invoiceLines.vars.prototype)|e('html_attr') }}" data-index="{{ form.invoiceLines|length }}">
+                        {% for invoiceLine in form.invoiceLines %}
+                            <div class="invoice-line-item border rounded p-3 mb-3">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        {{ form_row(invoiceLine.description, {
+                                            'attr': {'class': 'form-control'}
+                                        }) }}
+                                    </div>
+                                    <div class="col-md-2">
+                                        {{ form_row(invoiceLine.quantity, {
+                                            'attr': {'class': 'form-control'}
+                                        }) }}
+                                    </div>
+                                    <div class="col-md-2">
+                                        {{ form_row(invoiceLine.amount, {
+                                            'attr': {'class': 'form-control'}
+                                        }) }}
+                                    </div>
+                                    <div class="col-md-2">
+                                        {{ form_row(invoiceLine.vatAmount, {
+                                            'attr': {'class': 'form-control'}
+                                        }) }}
+                                    </div>
+                                </div>
+                                <div class="row mt-2">
+                                    <div class="col-md-6">
+                                        {{ form_row(invoiceLine.totalWithVat, {
+                                            'attr': {'class': 'form-control'}
+                                        }) }}
+                                    </div>
+                                    <div class="col-md-6 text-end">
+                                        <button type="button" class="btn btn-sm btn-outline-danger remove-line">
+                                            Remove Line
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <button type="button" id="add-line" class="btn btn-outline-secondary">
+                            <i class="bi bi-plus-circle"></i> Add Invoice Line
+                        </button>
+                        <small class="text-muted ms-2">Click to add more invoice lines</small>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ path('app_invoice_index') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to List
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Create Invoice
+                        </button>
+                    </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('JavaScript loaded');
+            
+            const addLineButton = document.getElementById('add-line');
+            const invoiceLinesContainer = document.getElementById('invoice-lines');
+            
+            if (!addLineButton || !invoiceLinesContainer) {
+                console.error('Required elements not found');
+                return;
+            }
+            
+            let index = parseInt(invoiceLinesContainer.dataset.index) || 0;
+
+            addLineButton.addEventListener('click', function() {
+                console.log('Add line button clicked, index:', index);
+                
+                // Create a new invoice line item with the same structure as existing ones
+                const newLineHtml = `
+                    <div class="invoice-line-item border rounded p-3 mb-3">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label required">Description</label>
+                                <textarea name="invoice[invoiceLines][${index}][description]" required="required" class="form-control" rows="3"></textarea>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label required">Quantity</label>
+                                <input type="number" name="invoice[invoiceLines][${index}][quantity]" required="required" class="form-control" min="1">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label required">Amount</label>
+                                <input type="text" name="invoice[invoiceLines][${index}][amount]" required="required" class="form-control">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label required">VAT Amount</label>
+                                <input type="text" name="invoice[invoiceLines][${index}][vatAmount]" required="required" class="form-control">
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-md-6">
+                                <label class="form-label required">Total with VAT</label>
+                                <input type="text" name="invoice[invoiceLines][${index}][totalWithVat]" required="required" class="form-control">
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <button type="button" class="btn btn-sm btn-outline-danger remove-line">Remove Line</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                const div = document.createElement('div');
+                div.innerHTML = newLineHtml.trim();
+                const newLineElement = div.firstElementChild;
+                
+                // Add remove functionality to the new line
+                const removeButton = newLineElement.querySelector('.remove-line');
+                removeButton.addEventListener('click', function() {
+                    console.log('Remove button clicked');
+                    newLineElement.remove();
+                });
+                
+                invoiceLinesContainer.appendChild(newLineElement);
+                index++;
+                console.log('New line added, next index:', index);
+            });
+
+            // Add remove functionality to existing lines
+            document.querySelectorAll('.remove-line').forEach(function(button) {
+                button.addEventListener('click', function() {
+                    console.log('Remove existing line clicked');
+                    this.closest('.invoice-line-item').remove();
+                });
+            });
+            
+            console.log('Event listeners attached');
+        });
+    </script>
+{% endblock %}

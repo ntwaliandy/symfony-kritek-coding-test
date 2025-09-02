@@ -1,0 +1,12 @@
+{
+    "php.version": "8.2",
+    "php.validate.executablePath": "/usr/bin/php",
+    "php.suggest.basic": false,
+    "intelephense.environment.phpVersion": "8.2.0",
+    "intelephense.environment.includePaths": [
+        "vendor"
+    ],
+    "files.associations": {
+        "*.php": "php"
+    }
+}

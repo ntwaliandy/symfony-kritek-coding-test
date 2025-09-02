@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpcs-config>
+    <php-version>8.0</php-version>
+    <standard>PSR12</standard>
+    <encoding>UTF-8</encoding>
+    <tab-width>4</tab-width>
+    <ignore-patterns>
+        <pattern>vendor/*</pattern>
+        <pattern>var/*</pattern>
+        <pattern>node_modules/*</pattern>
+    </ignore-patterns>
+</phpcs-config>
